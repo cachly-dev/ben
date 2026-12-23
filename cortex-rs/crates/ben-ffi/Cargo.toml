@@ -1,0 +1,18 @@
+[package]
+name = "ben-ffi"
+version = "0.1.0"
+edition = "2021"
+description = "C ABI of Ben: in-memory documents, BM25+ retrieval, reranking and learning from feedback, for games, Python and devices."
+license = "Apache-2.0"
+repository = "https://github.com/cachly-dev/ben"
+publish = false
+
+[lib]
+name = "ben_ocdb"
+# rlib only for the tests.
+crate-type = ["cdylib", "staticlib", "rlib"]
+doctest = false
+
+# No third-party crates: nothing to audit, nothing that could open a socket.
+[dependencies]
+cortex-ltr = { path = "../cortex-ltr" }

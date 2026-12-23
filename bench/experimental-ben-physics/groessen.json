@@ -1,0 +1,1 @@
+{ "stream": { "scifact": 809, "fiqa": 1500, "cosqa": 1000, "nfcorpus": 1000 }, "eval": 300 }
