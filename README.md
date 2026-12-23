@@ -4,7 +4,7 @@
 
 Ben is a GPU-free, online-adaptive reranking engine built for production RAG, agent memory, and edge AI. It reranks 20 candidates in **8–11 ms on standard CPUs**, adapts live from every user click or feedback signal, and scales all the way down to a **152 KB SRAM ESP32-C6 microcontroller**.
 
-**[Live Demo & EU API (openben.dev)](https://openben.dev)** · **[Storage Engine (openCacheDB)](https://opencachedb.dev)** · **[AI Team Memory (Cachly)](https://cachly.dev)**
+**[Live Demo & EU API (openben.dev)](https://openben.dev)** · **[Live 3D NPC Demo](https://openben.dev/npc-demo/)** · **[Storage Engine (openCacheDB)](https://opencachedb.dev)** · **[AI Team Memory (Cachly)](https://cachly.dev)**
 
 ---
 
@@ -31,6 +31,41 @@ Ben eliminates both:
 | **CoSQA (Code Search)** | 32.2 | 40.2 | 41.4 | **43.0** |
 | **Median Latency (Same Machine)** | ~1 ms | 598–3,520 ms | 130 ms (US) / ~250–265 ms (EU) | **8–11 ms** |
 | **GPU Required** | No | Recommended (1.3 GB VRAM) | Cloud GPU | **No (0 GPU)** |
+
+### Ben v2 — Fresh Numbers (23 Dec 2026)
+
+Ben v2 reranks 20 candidates in **12.3 ms on a standard CPU** and beats the 568M-parameter `bge-reranker-v2-m3` on **4 of 6 domains**.
+
+| Domain (nDCG@10, Top-20 pool) | **Ben v2** |
+| :--- | :---: |
+| **BEAM 100K (Long Memory)** | **43.1** (Jev 1.14.0: 36.2) |
+| **CoSQA (Code Search)** | **44.5** (Jev 1.14.0: 41.4) |
+| **NFCorpus** | **33.8** |
+| **FiQA** | **30.4** |
+| **LoCoMo** | **51.5** |
+
+### Ben 100× — 1-Bit RaBitQ SIMD
+
+- **0.43 ms p50**
+- **46.7 nDCG@10**
+- **39× faster** than the full encoder
+
+### Storage-Native Fusion
+
+- **0.85 ms p50** on 100k texts
+- **0 heap allocations**
+
+### Live 3D NPC Demo
+
+Try it live in your browser: **[openben.dev/npc-demo](https://openben.dev/npc-demo/)**
+
+### ESP32-C6 Long Run (Ben Nano)
+
+Run **#14,355 ok** on a 152 KB SRAM ESP32-C6 at **0.2 W**:
+
+- **335,946 point reads/s**
+- **7.04 ms** rerank of 20 candidates
+- **10.9 ms** online learn update
 
 ### Three Tiers — One Engine
 
