@@ -44,6 +44,40 @@ Ben v2 reranks 20 candidates in **12.3 ms on a standard CPU** and beats the 568M
 | **FiQA** | **30.4** |
 | **LoCoMo** | **51.5** |
 
+### Ben v4 — CPU-only 2-bit late interaction (27 Dec 2026)
+
+Ben v4 adds a ColBERT-style late-interaction stage with 2-bit token storage (MaxSim) on top of the Ben v2 pipeline. It runs on an **Intel Xeon E5-2697 v4 from 2016 (AVX2, no VNNI, no AMX), 4 threads, INT8, 0 GPUs**. The stage is trained offline against a larger reranker as teacher. Inference needs no GPU.
+
+**Fair comparison:** Every system scores the **identical 1,798 questions** over six datasets, each with the **identical BM25+ top-20 candidate pool**. A contamination audit found **0 hits** (864,137 texts and 190,079 candidate lists checked, 400 of 400 planted controls found).
+
+nDCG@10 in points:
+
+| | BEAM 100K | CoSQA | NFCorpus | FiQA | SciFact | LoCoMo | **Mean** |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| BM25+ | 28.83 | 32.21 | 29.94 | 22.10 | 65.69 | 36.86 | 35.94 |
+| bge-reranker-v2-m3 (568M) | 33.78 | 40.24 | 32.30 | 29.79 | 72.57 | 55.33 | 44.00 |
+| Jev 1.14.0 | 36.15 | 41.41 | 34.36 | 31.43 | 75.61 | 56.94 | 45.98 |
+| Ben v2 | 42.43 | 44.12 | 33.94 | 29.47 | 71.97 | 47.87 | 44.97 |
+| Ben v3 | 43.47 | 42.51 | 33.81 | 29.58 | 72.75 | 48.76 | 45.15 |
+| **Ben v4 (2-bit MaxSim)** | 43.19 | 43.95 | 33.87 | 30.00 | 73.46 | 52.22 | **46.11** |
+
+- **Mean nDCG@10: Ben v4 46.11 [44.36; 47.85] vs. Jev 1.14.0 45.98 [44.23; 47.70]** (95 % bootstrap intervals).
+- **Top-1 correct, mean over the six datasets: Ben v4 46.74 % vs. Jev 1.14.0 46.35 %** (Ben v2: 43.62 %).
+- **Against Ben v2 (paired bootstrap, 95 %):** mean **+1.15 [+0.69; +1.60]**. LoCoMo **+4.35 [+3.15; +5.47]**, SciFact **+1.49 [+0.38; +2.63]**. **0 datasets significantly worse** (BEAM +0.75, CoSQA −0.17, NFCorpus −0.07, FiQA +0.53).
+- **Against Jev 1.14.0 (paired bootstrap, 95 %):** mean +0.13 [−0.63; +0.91]. BEAM 100K **+7.03 [+4.87; +9.42]**, CoSQA **+2.54 [+0.00; +5.19]**, NFCorpus −0.49, FiQA −1.43, SciFact −2.16, LoCoMo −4.71.
+
+Latency on the same CPU (1,798 questions, 20 candidates, p50 / p95 / p99):
+
+| | p50 | p95 | p99 |
+| :--- | ---: | ---: | ---: |
+| Ben v2 | 25.70 ms | 43.32 ms | 56.64 ms |
+| **Ben v4 (2-bit MaxSim)** | **40.46 ms** | 72.16 ms | 90.12 ms |
+| of which bge-small question encoder | 25.24 ms | 42.46 ms | 55.94 ms |
+| of which ColBERT question encoder | 12.44 ms | 21.14 ms | 24.36 ms |
+| of which 2-bit MaxSim | 1.48 ms | 6.92 ms | 9.50 ms |
+
+The added ColBERT question encoder is **30.8 MiB in INT8**. The bge-small encoder that Ben v2 already uses is 32.3 MiB in INT8.
+
 ### Ben 100× — 1-Bit RaBitQ SIMD
 
 - **0.43 ms p50**
