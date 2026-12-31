@@ -80,7 +80,7 @@ The added ColBERT question encoder is **30.8 MiB in INT8**. The bge-small encode
 
 ### Ben v5 / Unified Main + APEX-5b vs. Live Jev 1.14.0 (29–31 Dec 2026)
 
-Direct head-to-head comparison against the live `jev-1.14.0` US API measured from Germany (**432.6 ms p50**, **$291.41 / 1M queries**) across 5 production arms (**0.00 EUR API cost, 0 bytes US egress**):
+Direct head-to-head comparison against the live `jev-1.14.0` US API measured from Germany (**432.6 ms p50 end-to-end**, which includes ~130 ms US API compute plus ~250–300 ms EU–US TLS/network RTT; **$291.41 / 1M queries**) across 5 production arms (**0.00 EUR API cost, 0 bytes US egress**):
 
 | Arm / Discipline | **Ben v5 / Unified Main (EU CPU)** | **Live Jev 1.14.0 (US API)** | Delta / Speedup |
 | :--- | :---: | :---: | :--- |
@@ -88,7 +88,7 @@ Direct head-to-head comparison against the live `jev-1.14.0` US API measured fro
 | **3-Hop Causal Synthesis (Rank #1)** | **100.0 %** (`1.88 ms`) · **100 % @ 100k** (`218 µs`) | 73.33 % (`306.3 ms`) · 0 % @ 100k | **+26.7 pp · 163× to 1,400× faster** |
 | **Prompt-Injection Defense** | **95.2 %** (`100/100` attacks · `25.38 ns` Zero-LLM guard) | 43.0 % | **+52.2 pp** |
 | **Unbacked Abstention** | **68.1 %** (`+ 0.72 µs` erasure receipt) | 27.0 % (`< 0.50`) | **+41.1 pp (2.5×)** |
-| **Directional Role-Reversal (APEX-5b)** | **89.0 %** `[83;95]` (**DE 92.0 %**, `1.56 ms p50`) | **94.0 %** `[89;98]` (DE 92.0 %, `432.6 ms p50`) | **German tie · 277× faster** |
+| **Directional Role-Reversal (APEX-5b)** | **89.0 %** `[83;95]` (DE **92.0 %** · EN **86.0 %**, `1.56 ms p50` local EU) | **94.0 %** `[89;98]` (DE 92.0 % · EN **96.0 %**, `432.6 ms p50` from DE incl. US network RTT) | **DE tie · EN loss (-10 pp) · 277× end-to-end from DE** |
 
 - **Directional note (honest gap):** APEX-5b jumped from 66.3 % to **89.0 %** overall (100 % on cause `21/21` and assignment `19/19`, 0.0 % position bias); 6 of the 11 remaining misses are isolated in payment-direction phrasing (`15/21`). On the 1,000-pair blind directional suite (including 125 payment pairs), the latest signed directional scorer hits **100.0 %** in `5.15 µs/pair`.
 - **OmniMemEval (upstream `MemTensor/OmniMemEval` PR #48 merged):** LoCoMo **91.56 %**, LongMemEval **90.40 %**, BEAM 100K **75.70 %**.
